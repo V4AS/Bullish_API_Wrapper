@@ -1,0 +1,5 @@
+*.exe
+bin/
+bullish-api.log
+*.log
+.env

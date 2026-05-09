@@ -1,0 +1,59 @@
+Task Specification: Bullish Crypto Exchange REST API 
+
+Project Overview Develop a RESTful API wrapper (or proxy layer) for the Bullish cryptocurrency exchange. The API must expose the following simplified endpoints for core trading and account operations. • Use standard HTTP methods and JSON payloads/responses. • Support both hedge mode (one-way long + short positions allowed per symbol) and one-way mode (netted positions only) where applicable for futures/perpetual contracts. • Keep order creation minimal-focus on essential parameters only. • All private endpoints require authentication (e.g., API key/secret or Bearer token). • Implement proper error handling, rate-limit respect, and logging. • Base path example: /api/v1/bullish (adjust as needed). • Response format: Consistent JSON with success, data, and error fields where applicable. 
+
+Required Endpoints 
+
+Create Order Method: POST Path: /orders 
+Description: Place a new order (spot, margin, or perpetual). Support both hedge and one- way position modes. 
+
+Request Body (minimal fields): { "symbol": "BTCUSD", // e.g., BTCUSD, ETHUSDT 
+"side": "BUY" | "SELL", 
+"type": "MARKET" | "LIMIT", "quantity": "0.001", // base asset amount "price": "50000.00", // required for LIMIT 
+"positionMode": "HEDGE" | "ONEWAY", // hedge or one-way (if supported by symbol) "reduceOnly": false, // optional, for closing positions 
+"timelnForce": "GTC" | "IOC" | "FOK" // optional } 
+
+Response (example success): { "success": true, "data": { "orderld": "1234567890", "clientOrderld": "my-order-001", "status": "NEW" } } 
+
+Position List Method: GET Path: /positions Description: Fetch all open positions (per symbol, including side, size, entry price, unrealized PNL, etc.). Query Parameters: symbol (optional) - filter by symbol 
+
+Response: { "success": true, "data": [ { "symbol": "BTCUSD", 
+"positionSide": "LONG" | "SHORT" | "BOTH", "positionAmt": "0.5", "entryPrice": "48000.00", "markPrice": "49000.00", "unrealizedPnl": "500.00", "leverage": "5", 
+"marginMode": "ISOLATED" | "CROSS" } ] } 
+
+Instrument (Asset Configuration) Method: GET Path: /instruments Description: Retrieve exchange asset/contract configuration (min order quantity, quantity step, max leverage, tick size, etc.). Query Parameters: symbol (optional) specific symbol or all 
+
+Response: { "success": true, "data": [ { "symbol": "BTCUSD", "minQty": "0.0001", " qtyStep": "0.0001", "tickSize": "0.01", "maxLeverage": 10, "minNotional": "5.00", "precision": { "base": 8, "quote": 2 } } ] } 
+
+Balance Method: GET Path: /balance Description: Retrieve user account balance (total equity + per-asset breakdown). 
+
+Response: { "success": true, "data": { "totalEquity": "12500.50", "totalMargin Balance": "12400.00", "assets": [ { "asset": "USDT", "walletBalance": "10000.00", "unrealizedPnl": "250.00", "availableBalance": "9750.00" }, { "asset": "BTC", "walletBalance": "0.05", "unrealizedPnl": "0.00", "availableBalance": "0.05" } ] } } 
+
+Leverage Method: GET Path: /leverage Query: symbol (required) 
+
+Response: { "success": true, "data": { "symbol": "BTCUSD", "leverage": 5, "maxLeverage": 10 } } 
+
+Method: POST Path: /leverage Body: { "symbol": "BTCUSD", "leverage": 8 } 
+
+Margin Mode Method: GET Path: /margin-mode Query: symbol (required) 
+
+Response: { "success": true, "data": { "symbol": "BTCUSD", 
+"marginMode": "ISOLATED" | "CROSS" } } 
+
+Method: POST Path: /margin-mode Body: { "symbol": "BTCUSD", 
+"marginMode": "ISOLATED" | "CROSS" } 
+
+Position Mode (Hedge / One-Way) Method: GET Path: /position-mode Query: symbol (required; if omitted, return account default) 
+
+Response: { "success": true, "data": { "symbol": "BTCUSD", 
+"positionMode": "HEDGE" | "ONEWAY" } } 
+
+Method: POST Path: /position-mode Body: { "symbol": "BTCUSD", 
+"positionMode": "HEDGE" | "ONEWAY" } 
+
+(Note: If the underlying Bullish API does not support per-symbol switching, implement account-level mode or return appropriate error.) 
+
+Additional Requirements • All numeric values must be strings to preserve precision. • Implement input validation and map errors from Bullish API to clear, consistent responses. • Provide OpenAPI/Swagger documentation for the endpoints above. • Include unit/integration tests for each endpoint. • Handle pagination where applicable (e.g., positions, orders). 
+
+Please implement and deliver the above endpoints with full documentation, test coverage, 
+and example usage. Let me know if any clarification is needed. 
